@@ -1,0 +1,95 @@
+{
+  "page": "about:blank",
+  "initialRows": [
+    "5\tAlice\talice@example.com\t编辑删除"
+  ],
+  "addedRow": "7\t前端联调用户\tfrontend@example.com\t编辑删除",
+  "id": "7",
+  "editedRow": "7\t前端联调用户-已修改\tfrontend@example.com\t编辑删除",
+  "afterReloadRow": "7\t前端联调用户-已修改\tfrontend@example.com\t编辑删除",
+  "remainingRows": [
+    "5\tAlice\talice@example.com\t编辑删除"
+  ],
+  "apiCalls": [
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/users",
+      "postData": null,
+      "status": 200,
+      "mimeType": "application/json",
+      "body": "[{\"id\":5,\"name\":\"Alice\",\"email\":\"alice@example.com\"}]"
+    },
+    {
+      "method": "POST",
+      "url": "http://localhost:8080/api/users",
+      "postData": "{\"name\":\"前端联调用户\",\"email\":\"frontend@example.com\"}",
+      "status": 201,
+      "mimeType": "application/json",
+      "body": "{\"id\":7,\"name\":\"前端联调用户\",\"email\":\"frontend@example.com\"}"
+    },
+    {
+      "method": "OPTIONS",
+      "url": "http://localhost:8080/api/users",
+      "postData": null,
+      "status": 200,
+      "mimeType": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/users",
+      "postData": null,
+      "status": 200,
+      "mimeType": "application/json",
+      "body": "[{\"id\":5,\"name\":\"Alice\",\"email\":\"alice@example.com\"},{\"id\":7,\"name\":\"前端联调用户\",\"email\":\"frontend@example.com\"}]"
+    },
+    {
+      "method": "PUT",
+      "url": "http://localhost:8080/api/users/7",
+      "postData": "{\"name\":\"前端联调用户-已修改\",\"email\":\"frontend@example.com\"}",
+      "status": 200,
+      "mimeType": "application/json",
+      "body": "{\"id\":7,\"name\":\"前端联调用户-已修改\",\"email\":\"frontend@example.com\"}"
+    },
+    {
+      "method": "OPTIONS",
+      "url": "http://localhost:8080/api/users/7",
+      "postData": null,
+      "status": 200,
+      "mimeType": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/users",
+      "postData": null,
+      "status": 200,
+      "mimeType": "application/json",
+      "body": "[{\"id\":5,\"name\":\"Alice\",\"email\":\"alice@example.com\"},{\"id\":7,\"name\":\"前端联调用户-已修改\",\"email\":\"frontend@example.com\"}]"
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/users",
+      "postData": null,
+      "status": 200,
+      "mimeType": "application/json",
+      "body": "[{\"id\":5,\"name\":\"Alice\",\"email\":\"alice@example.com\"},{\"id\":7,\"name\":\"前端联调用户-已修改\",\"email\":\"frontend@example.com\"}]"
+    },
+    {
+      "method": "DELETE",
+      "url": "http://localhost:8080/api/users/7",
+      "postData": null,
+      "status": 204,
+      "mimeType": "text/plain",
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:8080/api/users",
+      "postData": null,
+      "status": 200,
+      "mimeType": "application/json",
+      "body": "[{\"id\":5,\"name\":\"Alice\",\"email\":\"alice@example.com\"}]"
+    }
+  ],
+  "errors": [],
+  "screenshot": ".tools/ui-after-edit.png"
+}

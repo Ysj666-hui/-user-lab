@@ -1,0 +1,241 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>实验二 前后端分离与 RESTful API 实验报告</title>
+<style>
+  @page { size: A4; margin: 2.2cm 2.2cm 2.2cm 2.2cm; }
+  body { font-family: "宋体", SimSun, serif; font-size: 12pt; line-height: 1.75; color: #000; }
+  h1 { font-family: "黑体", SimHei, sans-serif; font-size: 22pt; text-align: center; margin: 18pt 0 8pt; }
+  h2 { font-family: "黑体", SimHei, sans-serif; font-size: 16pt; margin: 18pt 0 8pt; border-bottom: 1px solid #b8c4d6; padding-bottom: 3pt; }
+  h3 { font-family: "黑体", SimHei, sans-serif; font-size: 13pt; margin: 12pt 0 6pt; }
+  p { margin: 0 0 6pt; text-align: justify; }
+  .cover { text-align: center; page-break-after: always; padding-top: 90pt; }
+  .cover .school { font-size: 15pt; color: #444; letter-spacing: 2pt; }
+  .cover .title { font-size: 26pt; font-family: "黑体", SimHei, sans-serif; font-weight: bold; margin: 45pt 0 10pt; }
+  .cover .subtitle { font-size: 20pt; font-family: "黑体", SimHei, sans-serif; margin-bottom: 55pt; }
+  .cover table { margin: 0 auto; border: none; width: 65%; }
+  .cover td { border: none; font-size: 14pt; padding: 5pt 0; text-align: left; }
+  .cover .date { margin-top: 65pt; font-size: 13pt; color: #555; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 10.5pt; }
+  th, td { border: 1px solid #666; padding: 4pt 6pt; vertical-align: top; }
+  th { background: #e8eef7; font-family: "黑体", SimHei, sans-serif; font-weight: normal; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; }
+  pre { background: #f5f5f5; border: 1px solid #ddd; padding: 7pt; white-space: pre-wrap; margin: 5pt 0 9pt; }
+  .small { font-size: 10pt; color: #444; }
+  .note { background: #f7f9fc; border-left: 3pt solid #5b7db1; padding: 6pt 9pt; margin: 6pt 0 10pt; }
+  img { max-width: 100%; border: 1px solid #ddd; margin: 5pt 0; }
+  .caption { text-align: center; font-size: 10pt; color: #555; margin-bottom: 10pt; }
+  ul, ol { margin-top: 2pt; margin-bottom: 8pt; }
+  li { margin-bottom: 3pt; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="school">个人项目实训</div>
+  <div class="title">实验二 前后端分离与 RESTful API</div>
+  <div class="subtitle">实 验 报 告</div>
+  <table>
+    <tr><td>姓　　名：</td><td>________________</td></tr>
+    <tr><td>学　　号：</td><td>________________</td></tr>
+    <tr><td>班　　级：</td><td>________________</td></tr>
+    <tr><td>指导教师：</td><td>________________</td></tr>
+  </table>
+  <div class="date">2026 年 11 月</div>
+</div>
+
+<h2>一、实验目的</h2>
+<p>在实验一 <code>user-lab/backend</code> 的基础上新增 Vue 3 前端 <code>user-lab/frontend</code>，通过 Axios 调用后端 RESTful JSON 接口，完成用户信息的查询、新增、修改和删除。掌握前后端分离的项目结构、CORS 跨域配置、REST 接口约定、浏览器 Network 调试、OpenAPI 自动文档以及前端构建与预览。</p>
+
+<h2>二、实验环境</h2>
+<table>
+  <tr><th>项目</th><th>实际版本 / 配置</th></tr>
+  <tr><td>操作系统</td><td>Windows 11</td></tr>
+  <tr><td>JDK</td><td>JDK 25（Maven 编译目标 release 17）</td></tr>
+  <tr><td>Maven</td><td>Apache Maven 3.9.16（IDEA 自带）</td></tr>
+  <tr><td>Node.js / npm</td><td>22.18.0 / 10.9.3</td></tr>
+  <tr><td>Vue / Vite / Axios</td><td>3.5.46 / 7.3.8 / 1.21.1</td></tr>
+  <tr><td>Spring Boot / MyBatis</td><td>3.5.0 / 3.0.4</td></tr>
+  <tr><td>springdoc-openapi</td><td>2.8.9</td></tr>
+  <tr><td>MySQL</td><td>MySQL Community Server 26.7.0</td></tr>
+  <tr><td>端口</td><td>后端 8080；前端开发 5173；预览 4173</td></tr>
+</table>
+
+<h2>三、项目结构</h2>
+<pre>user-lab/
+├─ backend/
+│  ├─ pom.xml                         # 新增 springdoc-openapi 依赖
+│  └─ src/main/java/com/example/userlab/
+│     ├─ UserLabApplication.java
+│     ├─ User.java
+│     ├─ UserMapper.java
+│     ├─ UserService.java
+│     ├─ UserController.java          # 新增 OpenAPI 注解
+│     └─ CorsConfig.java              # 新增 CORS 配置
+├─ frontend/
+│  ├─ index.html
+│  ├─ package.json / package-lock.json
+│  ├─ vite.config.js                  # 固定 5173 / 4173 端口
+│  ├─ src/main.js
+│  ├─ src/App.vue                     # 用户管理页面
+│  └─ dist/                           # npm run build 产物
+├─ scripts/verify-experiment2.ps1
+└─ docs/                              # 实验记录、报告与截图</pre>
+
+<h2>四、后端改造</h2>
+<h3>4.1 CORS 配置</h3>
+<p>浏览器把 <code>http://localhost:5173</code> 与 <code>http://localhost:8080</code> 视为不同来源，因此后端必须明确允许前端来源。新增 <code>CorsConfig.java</code>：</p>
+<pre>@Configuration
+public class CorsConfig implements WebMvcConfigurer {
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/api/**")
+                .allowedOrigins("http://localhost:5173", "http://localhost:4173")
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedHeaders("*");
+    }
+}</pre>
+<p><code>5173</code> 是 Vite 开发服务器，<code>4173</code> 是预览服务器。<code>127.0.0.1</code> 与 <code>localhost</code> 是不同来源，所以白名单只写 <code>localhost</code>；Vite 使用 <code>--strictPort</code> 防止自动换端口后与 CORS 白名单不一致。</p>
+<div class="note">
+<p><b>预检实测：</b>OPTIONS <code>/api/users</code>，Origin 为 <code>http://localhost:5173</code>，返回 200；<code>Access-Control-Allow-Origin</code> 为 <code>http://localhost:5173</code>，<code>Access-Control-Allow-Methods</code> 为 <code>GET,POST,PUT,DELETE,OPTIONS</code>。改用 <code>http://127.0.0.1:5173</code> 预检时返回 403，且没有允许来源响应头，说明白名单生效。</p>
+</div>
+
+<h3>4.2 引入 springdoc-openapi</h3>
+<p>在 <code>backend/pom.xml</code> 的 <code>&lt;/dependencies&gt;</code> 前加入：</p>
+<pre>&lt;dependency&gt;
+    &lt;groupId&gt;org.springdoc&lt;/groupId&gt;
+    &lt;artifactId&gt;springdoc-openapi-starter-webmvc-ui&lt;/artifactId&gt;
+    &lt;version&gt;2.8.9&lt;/version&gt;
+&lt;/dependency&gt;</pre>
+
+<h3>4.3 接口约定与文档注解</h3>
+<table>
+  <tr><th>方法</th><th>路径</th><th>说明</th><th>成功</th><th>失败</th></tr>
+  <tr><td>GET</td><td>/api/users</td><td>查询全部用户</td><td>200</td><td>—</td></tr>
+  <tr><td>GET</td><td>/api/users/{id}</td><td>查询单个用户</td><td>200</td><td>404</td></tr>
+  <tr><td>POST</td><td>/api/users</td><td>新增，请求体 {name,email}</td><td>201</td><td>400</td></tr>
+  <tr><td>PUT</td><td>/api/users/{id}</td><td>更新，请求体 {name,email}</td><td>200</td><td>400 / 404</td></tr>
+  <tr><td>DELETE</td><td>/api/users/{id}</td><td>删除</td><td>204</td><td>404</td></tr>
+</table>
+<p>为让自动文档明确写出 400/404 等业务边界，在 <code>UserController</code> 中增加 <code>@Tag</code>、<code>@Operation</code>、<code>@ApiResponses</code> 注解。例如新增接口：</p>
+<pre>@Operation(summary = "新增用户")
+@ApiResponses({
+        @ApiResponse(responseCode = "201", description = "创建成功"),
+        @ApiResponse(responseCode = "400", description = "姓名或邮箱不合法")
+})
+@PostMapping
+public ResponseEntity&lt;User&gt; create(@Valid @RequestBody User user) { ... }</pre>
+
+<h2>五、前端实现</h2>
+<h3>5.1 依赖与启动</h3>
+<pre>"dependencies": {
+  "axios": "^1.8.4",
+  "vue": "^3.5.13"
+},
+"devDependencies": {
+  "@vitejs/plugin-vue": "^6.0.0",
+  "vite": "^7.0.0"
+}</pre>
+<pre>cd frontend
+npm install
+npm run dev -- --port 5173 --strictPort</pre>
+<p>浏览器访问 <code>http://localhost:5173/</code>。<code>vite.config.js</code> 同时固定开发端口 5173 和预览端口 4173，并启用 <code>strictPort</code>。</p>
+
+<h3>5.2 App.vue 逻辑</h3>
+<ul>
+  <li><code>axios.create({ baseURL: 'http://localhost:8080/api/users' })</code> 统一 API 地址；</li>
+  <li><code>users</code>、<code>form</code>、<code>editingId</code>、<code>error</code> 使用 <code>ref</code> 保存响应式状态；</li>
+  <li><code>onMounted(load)</code> 在页面加载时读取列表；</li>
+  <li>表单使用 <code>v-model.trim</code> 双向绑定，<code>@submit.prevent="save"</code> 阻止浏览器默认刷新；</li>
+  <li><code>editingId === null</code> 时 POST 新增，否则 PUT 更新；编辑时把当前行复制到表单；</li>
+  <li>删除前用 <code>confirm</code> 二次确认，成功后重新读取列表；</li>
+  <li><code>catch</code> 把 HTTP 状态码或网络错误显示到页面，失败不会当作成功。</li>
+</ul>
+
+<h2>六、联调过程与结果</h2>
+<h3>6.1 启动两个服务</h3>
+<p>终端 A 设置 <code>DB_USER</code>、<code>DB_PASSWORD</code> 后执行 <code>mvn spring-boot:run</code>，日志出现 <code>Tomcat started on port 8080</code>；终端 B 执行 <code>npm run dev -- --port 5173 --strictPort</code>，日志出现 <code>VITE v7.3.8 ready</code> 与 <code>Local: http://localhost:5173/</code>。</p>
+
+<h3>6.2 页面操作</h3>
+<ol>
+  <li>打开 <code>http://localhost:5173/</code>，列表显示数据库中已有用户（id=5，Alice）。</li>
+  <li>输入姓名“前端联调用户”、邮箱 <code>frontend@example.com</code>，点击“新增”。</li>
+  <li>列表出现 id=7 的新用户；点击“编辑”，把姓名改为“前端联调用户-已修改”，点击“保存修改”。</li>
+  <li>刷新浏览器，修改后的姓名仍然存在，说明数据已写入 MySQL。</li>
+  <li>点击“删除”并确认，该行消失，列表恢复为只有 id=5 的 Alice。</li>
+</ol>
+<img src="screenshots/ui-after-edit.png" alt="修改后页面">
+<div class="caption">图 1　新增并修改后的用户管理页面</div>
+
+<h3>6.3 浏览器 Network 记录</h3>
+<p>使用无头浏览器通过 CDP 记录页面实际发出的请求：</p>
+<table>
+  <tr><th>方法</th><th>URL</th><th>状态码</th><th>请求体 / 说明</th></tr>
+  <tr><td>GET</td><td>/api/users</td><td>200</td><td>初始列表</td></tr>
+  <tr><td>POST</td><td>/api/users</td><td>201</td><td>{"name":"前端联调用户","email":"frontend@example.com"}</td></tr>
+  <tr><td>OPTIONS</td><td>/api/users</td><td>200</td><td>POST 预检</td></tr>
+  <tr><td>GET</td><td>/api/users</td><td>200</td><td>新增后刷新列表</td></tr>
+  <tr><td>PUT</td><td>/api/users/7</td><td>200</td><td>{"name":"前端联调用户-已修改","email":"frontend@example.com"}</td></tr>
+  <tr><td>OPTIONS</td><td>/api/users/7</td><td>200</td><td>PUT 预检</td></tr>
+  <tr><td>GET</td><td>/api/users</td><td>200</td><td>修改后刷新列表</td></tr>
+  <tr><td>GET</td><td>/api/users</td><td>200</td><td>刷新浏览器后读取持久化数据</td></tr>
+  <tr><td>DELETE</td><td>/api/users/7</td><td>204</td><td>删除成功，无响应体</td></tr>
+  <tr><td>GET</td><td>/api/users</td><td>200</td><td>删除后刷新列表</td></tr>
+</table>
+<p>浏览器控制台未记录到 JavaScript 异常，也没有 CORS 错误。</p>
+
+<h3>6.4 自动验证结果</h3>
+<p>新增 <code>scripts/verify-experiment2.ps1</code>，使用 <code>HttpClient</code> 实际请求后端，覆盖 CORS、CRUD、参数校验、404 和 OpenAPI。执行结果 <b>29/29 PASS</b>：</p>
+<table>
+  <tr><th>类别</th><th>检查项</th><th>结果</th></tr>
+  <tr><td>CORS</td><td>预检 200；允许 localhost:5173；允许 GET/POST/PUT/DELETE/OPTIONS；拒绝 127.0.0.1</td><td>4/4 PASS</td></tr>
+  <tr><td>新增</td><td>POST 201；返回自增 id；带 CORS 头；带 Location</td><td>4/4 PASS</td></tr>
+  <tr><td>查询</td><td>列表 200；列表包含新用户；单条 200</td><td>3/3 PASS</td></tr>
+  <tr><td>更新</td><td>PUT 200；字段已更新；再次 GET 能读到新值</td><td>3/3 PASS</td></tr>
+  <tr><td>校验与 404</td><td>非法邮箱 400；空姓名 400；不存在 GET 404；不存在 PUT 404</td><td>4/4 PASS</td></tr>
+  <tr><td>删除</td><td>DELETE 204；删除后 GET 404；再次 DELETE 404</td><td>3/3 PASS</td></tr>
+  <tr><td>OpenAPI</td><td>/v3/api-docs 200；两个路径；POST 201/400；GET id 200/404；DELETE 204/404；User schema</td><td>7/7 PASS</td></tr>
+  <tr><td>Swagger UI</td><td>页面返回 200</td><td>1/1 PASS</td></tr>
+</table>
+<pre>POST 201  {"id":6,"name":"实验二测试用户","email":"exp2@example.com"}
+PUT  200  {"id":6,"name":"实验二测试用户-已修改","email":"exp2-updated@example.com"}
+非法邮箱  400  {"timestamp":"...","status":400,"error":"Bad Request","path":"/api/users"}
+不存在 id 404  {"timestamp":"...","status":404,"error":"Not Found","path":"/api/users/999999"}</pre>
+
+<h3>6.5 失败边界</h3>
+<p>空姓名返回 400；邮箱格式不合法返回 400；不存在的 id 执行 GET、PUT、DELETE 均返回 404；删除后再次 GET 返回 404。前端 HTML 的 <code>required</code> 与 <code>type=email</code> 只是初步提示，最终仍由后端校验决定。</p>
+
+<h2>七、OpenAPI 核对</h2>
+<p>启动后端后访问 <code>http://localhost:8080/swagger-ui/index.html</code> 与 <code>http://localhost:8080/v3/api-docs</code>。实际检查结果：页面标题为 <code>OpenAPI definition</code>，分组为“用户管理 / 用户信息 CRUD 接口”；5 个操作全部出现；<code>POST /api/users</code> 的响应包含 201 和 400；<code>GET /api/users/{id}</code> 包含 200 和 404；<code>DELETE /api/users/{id}</code> 包含 204 和 404；<code>components.schemas.User</code> 包含 id、name、email 字段。</p>
+<img src="screenshots/swagger-ui.png" alt="Swagger UI">
+<div class="caption">图 2　Swagger UI 中的用户管理接口</div>
+
+<h2>八、构建与预览</h2>
+<p>前端执行 <code>npm run build</code>：</p>
+<pre>vite v7.3.8 building client environment for production...
+✓ 69 modules transformed.
+dist/index.html                   0.40 kB │ gzip:  0.29 kB
+dist/assets/index-rs08OPnr.css    0.35 kB │ gzip:  0.22 kB
+dist/assets/index-DQ0bDVFK.js   129.32 kB │ gzip: 49.56 kB
+✓ built in 586ms</pre>
+<p>执行 <code>npm run preview -- --port 4173 --strictPort</code>，访问 <code>http://localhost:4173/</code>，页面正常加载构建后的 JS/CSS，并从 8080 读取用户列表；<code>Origin: http://localhost:4173</code> 的预检返回 200 和正确的允许来源头。</p>
+<img src="screenshots/ui-preview.png" alt="构建产物预览">
+<div class="caption">图 3　4173 端口上的构建产物预览</div>
+<p>后端执行 <code>mvn clean package</code>，单元测试 2 个全部通过并显示 <code>BUILD SUCCESS</code>；<code>java -jar target/backend-0.0.1-SNAPSHOT.jar</code> 启动后 8080 接口可正常访问。</p>
+
+<h2>九、遇到的问题与解决</h2>
+<ol>
+  <li><b>系统 PATH 中没有 node 和 mvn：</b>使用 Node.js 22.18.0 便携版，Maven 使用 IDEA 自带 3.9.16，并在命令中显式加入 PATH。</li>
+  <li><b>受限终端下 Maven 默认本地仓库不可写：</b>通过 <code>-Dmaven.repo.local</code> 把本地仓库指向工作区内的临时目录，依赖下载完成后正常编译、测试和打包。</li>
+  <li><b>npm 安装时生命周期脚本启动子进程失败：</b>使用 <code>npm install --ignore-scripts</code> 完成依赖安装；Vite 构建在完整权限终端执行，esbuild 正常工作。</li>
+  <li><b>CORS 配置后仍报跨域：</b>确认浏览器地址必须使用 <code>localhost</code>，不要混用 <code>127.0.0.1</code>；确认修改 CORS 后重启了后端。</li>
+  <li><b>端口被占用：</b>Vite 使用 <code>--strictPort</code>，端口占用时直接报错而不是自动换端口，便于发现并处理与 CORS 白名单不一致的问题。</li>
+</ol>
+
+<h2>十、实验总结</h2>
+<p>本实验在实验一后端的基础上完成了真正的前后端分离：后端继续提供 RESTful JSON 接口，通过 <code>CorsConfig</code> 解决浏览器跨域；前端使用 Vue 3 + Vite + Axios 实现用户管理页面，完成了列表、新增、编辑、删除和错误提示。联调时通过浏览器 Network 确认了请求方法、请求体、状态码和 CORS 预检，通过 29 项自动检查确认了 200/201/204/400/404 边界，并通过 Swagger UI 与 <code>/v3/api-docs</code> 核对了接口文档。最后完成 <code>npm run build</code> 和 <code>npm run preview</code>，验证构建产物可以独立运行。实验加深了对前后端职责边界、接口约定、跨域机制和自动文档“生成结果仍需人工核对”的理解。</p>
+
+</body>
+</html>

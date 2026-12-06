@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>实验一 搭建 Web 基础项目 实验报告</title>
+<style>
+@page { size: A4; margin: 2.4cm 2.2cm 2.2cm 2.2cm; }
+body {
+  font-family: "宋体", "SimSun", serif;
+  font-size: 12pt;
+  line-height: 1.65;
+  color: #1a1a1a;
+}
+h1 {
+  font-family: "黑体", "SimHei", sans-serif;
+  font-size: 18pt;
+  text-align: center;
+  margin: 6pt 0 18pt;
+}
+h2 {
+  font-family: "黑体", "SimHei", sans-serif;
+  font-size: 14pt;
+  margin: 18pt 0 8pt;
+  border-bottom: 1px solid #b8c4d6;
+  padding-bottom: 3pt;
+}
+p { margin: 4pt 0; text-indent: 2em; }
+p.note {
+  text-indent: 0;
+  background: #f2f6fb;
+  border-left: 3pt solid #5b7fae;
+  padding: 6pt 9pt;
+}
+p.bullet { text-indent: 0; margin-left: 2em; }
+ol { margin: 4pt 0 4pt 2em; padding-left: 1.5em; }
+li { margin: 2pt 0; }
+code {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 10pt;
+  background: #f3f3f3;
+  padding: 0 2pt;
+}
+pre.code {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 9pt;
+  line-height: 1.35;
+  background: #f7f7f7;
+  border: 1px solid #d9d9d9;
+  padding: 7pt 9pt;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 6pt 0 10pt;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8pt 0 12pt;
+  font-size: 10.5pt;
+}
+th, td {
+  border: 1px solid #9fb0c8;
+  padding: 4pt 5pt;
+  vertical-align: top;
+}
+th { background: #e4ecf7; font-family: "黑体", "SimHei", sans-serif; }
+.cover { text-align: center; page-break-after: always; padding-top: 120pt; }
+.cover .course { font-size: 14pt; letter-spacing: 4pt; margin-bottom: 60pt; }
+.cover .title { font-family: "黑体", "SimHei", sans-serif; font-size: 26pt; font-weight: bold; margin-bottom: 12pt; }
+.cover .subtitle { font-family: "黑体", "SimHei", sans-serif; font-size: 18pt; margin-bottom: 70pt; }
+.cover table { width: 62%; margin: 0 auto; border: none; font-size: 13pt; }
+.cover td { border: none; border-bottom: 1px solid #333; padding: 8pt 4pt; text-align: left; }
+.cover td.label { width: 30%; text-align: justify; text-align-last: justify; border-bottom: none; }
+.cover .date { margin-top: 80pt; font-size: 13pt; }
+.page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="course">个人项目实训</div>
+  <div class="title">实验一 搭建 Web 基础项目</div>
+  <div class="subtitle">实 验 报 告</div>
+  <table>
+    <tr><td class="label">姓　　名</td><td>________________</td></tr>
+    <tr><td class="label">学　　号</td><td>________________</td></tr>
+    <tr><td class="label">班　　级</td><td>________________</td></tr>
+    <tr><td class="label">指导教师</td><td>________________</td></tr>
+  </table>
+  <div class="date">2026 年 11 月</div>
+</div>
+
+
+<p class="note">姓名：__________　学号：__________　班级：__________　日期：__________</p>
+
+<h2>一、实验目的</h2>
+
+<p>在 Windows 上使用 Spring Boot、MyBatis 和 MySQL 搭建一个前后端分离的用户信息</p>
+<p>CRUD 后端，掌握分层结构、依赖注入、参数校验、单元测试、接口调试和打包运行。</p>
+
+<h2>二、实验环境</h2>
+
+<table><thead><tr>
+<th>项目</th>
+<th>实际版本</th>
+</tr></thead><tbody>
+<tr>
+<td>操作系统</td>
+<td>Windows 11</td>
+</tr>
+<tr>
+<td>JDK</td>
+<td>Microsoft OpenJDK 17.0.19</td>
+</tr>
+<tr>
+<td>Maven</td>
+<td>Apache Maven 3.9.16</td>
+</tr>
+<tr>
+<td>IDEA</td>
+<td>IntelliJ IDEA 2026.2.2</td>
+</tr>
+<tr>
+<td>Spring Boot</td>
+<td>3.5.0</td>
+</tr>
+<tr>
+<td>MyBatis Starter</td>
+<td>3.0.4</td>
+</tr>
+<tr>
+<td>MySQL</td>
+<td>MySQL Community Server 26.7.0</td>
+</tr>
+<tr>
+<td>数据库端口</td>
+<td>3306</td>
+</tr>
+</tbody></table>
+
+<p>说明：实验指导建议 Maven 3.9.11 和 IDEA 2026.2.3；本机实际安装的是</p>
+<p>Maven 3.9.16 和 IDEA 2026.2.2，补丁版本差异不影响本实验功能。</p>
+
+<h2>三、项目结构</h2>
+
+<pre class="code text"><code>user-lab/
+├─ backend/
+│  ├─ pom.xml
+│  └─ src/
+│     ├─ main/
+│     │  ├─ java/com/example/userlab/
+│     │  │  ├─ UserLabApplication.java
+│     │  │  ├─ User.java
+│     │  │  ├─ UserMapper.java
+│     │  │  ├─ UserService.java
+│     │  │  └─ UserController.java
+│     │  └─ resources/application.yml
+│     └─ test/
+│        ├─ java/com/example/userlab/UserServiceTest.java
+│        └─ resources/mockito-extensions/org.mockito.plugins.MockMaker
+├─ db/init.sql
+├─ scripts/verify-crud.ps1
+└─ README.md</code></pre>
+
+<h2>四、数据库设计</h2>
+
+<p>数据库：<code>user_lab</code>，字符集 <code>utf8mb4</code>。</p>
+
+<p>表：<code>users</code></p>
+
+<table><thead><tr>
+<th>字段</th>
+<th>类型</th>
+<th>约束</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td>id</td>
+<td>BIGINT</td>
+<td>PRIMARY KEY, AUTO_INCREMENT</td>
+<td>用户编号</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(50)</td>
+<td>NOT NULL</td>
+<td>姓名</td>
+</tr>
+<tr>
+<td>email</td>
+<td>VARCHAR(100)</td>
+<td>NOT NULL</td>
+<td>邮箱</td>
+</tr>
+</tbody></table>
+
+<p>初始化 SQL 见 <code>db/init.sql</code>。应用通过环境变量 <code>DB_USER</code>、<code>DB_PASSWORD</code></p>
+<p>读取数据库账号和密码，真实密码不写入代码仓库。</p>
+
+<h2>五、核心代码说明</h2>
+
+<table><thead><tr>
+<th>文件</th>
+<th>作用</th>
+</tr></thead><tbody>
+<tr>
+<td><code>UserLabApplication</code></td>
+<td>Spring Boot 启动类</td>
+</tr>
+<tr>
+<td><code>User</code></td>
+<td>用户实体，使用 <code>@NotBlank</code>、<code>@Email</code>、<code>@Size</code> 做参数校验</td>
+</tr>
+<tr>
+<td><code>UserMapper</code></td>
+<td>MyBatis Mapper，用注解写 5 条 CRUD SQL</td>
+</tr>
+<tr>
+<td><code>UserService</code></td>
+<td>业务层，处理“用户不存在”并返回 404</td>
+</tr>
+<tr>
+<td><code>UserController</code></td>
+<td>REST 控制器，映射 <code>/api/users</code></td>
+</tr>
+</tbody></table>
+
+<p>请求流程：</p>
+
+<pre class="code text"><code>HTTP 请求
+  → UserController（接收 JSON、@Valid 校验）
+  → UserService（业务判断）
+  → UserMapper（MyBatis 注解 SQL）
+  → MySQL users 表</code></pre>
+
+<h2>六、单元测试</h2>
+
+<p>执行命令：</p>
+
+<pre class="code powershell"><code>mvn test</code></pre>
+
+<p>实际结果：</p>
+
+<pre class="code text"><code>[INFO] Running com.example.userlab.UserServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.614 s
+[INFO] Results:
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS</code></pre>
+
+<p>两个测试分别验证：</p>
+
+<ol>
+<li>新增用户时忽略客户端传入的 id，使用数据库生成的自增 id。</li>
+<li>查询不存在的用户时抛出 404 的 <code>ResponseStatusException</code>。</li>
+</ol>
+
+<h2>七、打包结果</h2>
+
+<p>执行命令：</p>
+
+<pre class="code powershell"><code>mvn clean package</code></pre>
+
+<p>实际结果：</p>
+
+<pre class="code text"><code>[INFO] --- spring-boot:3.5.0:repackage (repackage) @ backend ---
+[INFO] Replacing main artifact ...\target\backend-0.0.1-SNAPSHOT.jar
+[INFO] BUILD SUCCESS</code></pre>
+
+<p>生成的可执行 jar：</p>
+
+<pre class="code text"><code>backend/target/backend-0.0.1-SNAPSHOT.jar   约 26.7 MB</code></pre>
+
+<h2>八、CRUD 接口实测</h2>
+
+<p>先启动后端，再执行 <code>scripts/verify-crud.ps1</code>。脚本实际新增、查询、修改、</p>
+<p>删除一条记录，并检查 400/404，10 项检查全部 <code>[PASS]</code>，退出码为 0。</p>
+
+<table><thead><tr>
+<th>步骤</th>
+<th>请求</th>
+<th>预期状态码</th>
+<th>实际状态码</th>
+<th>实际响应/说明</th>
+</tr></thead><tbody>
+<tr>
+<td>新增</td>
+<td>POST <code>/api/users</code></td>
+<td>201</td>
+<td>201</td>
+<td>返回 <code>id=2</code>，name/email 正确</td>
+</tr>
+<tr>
+<td>列表</td>
+<td>GET <code>/api/users</code></td>
+<td>200</td>
+<td>200</td>
+<td>返回包含 id=2 的 JSON 数组</td>
+</tr>
+<tr>
+<td>详情</td>
+<td>GET <code>/api/users/2</code></td>
+<td>200</td>
+<td>200</td>
+<td>返回 id=2 的用户</td>
+</tr>
+<tr>
+<td>修改</td>
+<td>PUT <code>/api/users/2</code></td>
+<td>200</td>
+<td>200</td>
+<td>name 改为 Alice Lee，email 同步更新</td>
+</tr>
+<tr>
+<td>删除</td>
+<td>DELETE <code>/api/users/2</code></td>
+<td>204</td>
+<td>204</td>
+<td>无响应体</td>
+</tr>
+<tr>
+<td>删除后查询</td>
+<td>GET <code>/api/users/2</code></td>
+<td>404</td>
+<td>404</td>
+<td><code>Not Found</code></td>
+</tr>
+<tr>
+<td>非法邮箱</td>
+<td>POST <code>/api/users</code></td>
+<td>400</td>
+<td>400</td>
+<td><code>Bad Request</code></td>
+</tr>
+<tr>
+<td>空白姓名</td>
+<td>POST <code>/api/users</code></td>
+<td>400</td>
+<td>400</td>
+<td><code>Bad Request</code></td>
+</tr>
+<tr>
+<td>不存在的用户</td>
+<td>GET <code>/api/users/999999</code></td>
+<td>404</td>
+<td>404</td>
+<td><code>Not Found</code></td>
+</tr>
+</tbody></table>
+
+<p>关键响应原文：</p>
+
+<pre class="code json"><code>// POST 201
+{&quot;id&quot;:2,&quot;name&quot;:&quot;Alice&quot;,&quot;email&quot;:&quot;alice@example.com&quot;}
+
+// GET 200（列表）
+[{&quot;id&quot;:2,&quot;name&quot;:&quot;Alice&quot;,&quot;email&quot;:&quot;alice@example.com&quot;}]
+
+// PUT 200
+{&quot;id&quot;:2,&quot;name&quot;:&quot;Alice Lee&quot;,&quot;email&quot;:&quot;alice.lee@example.com&quot;}
+
+// 非法邮箱 400
+{&quot;timestamp&quot;:&quot;2026-11-20T13:12:22.011+00:00&quot;,&quot;status&quot;:400,&quot;error&quot;:&quot;Bad Request&quot;,&quot;path&quot;:&quot;/api/users&quot;}
+
+// 不存在用户 404
+{&quot;timestamp&quot;:&quot;2026-11-20T13:12:22.031+00:00&quot;,&quot;status&quot;:404,&quot;error&quot;:&quot;Not Found&quot;,&quot;path&quot;:&quot;/api/users/999999&quot;}</code></pre>
+
+<p>数据库核对（修改后）：</p>
+
+<pre class="code text"><code>id  name       email
+2   Alice Lee  alice.lee@example.com</code></pre>
+
+<p>删除后执行 <code>SELECT COUNT(*)</code>，结果为 <code>0</code>，说明删除已真实落库。</p>
+
+<p>启动日志关键行：</p>
+
+<pre class="code text"><code>Tomcat started on port 8080 (http) with context path &#x27;/&#x27;
+Started UserLabApplication in 2.962 seconds
+HikariPool-1 - Start completed.</code></pre>
+
+<h2>九、遇到的问题与解决</h2>
+
+<ol>
+<li><strong>系统没有 `mvn` 命令</strong>：改用 IntelliJ IDEA 自带的 Maven 3.9.16，</li>
+</ol>
+<p>并把 JDK 17 设置为 <code>JAVA_HOME</code>。</p>
+<ol>
+<li><strong>Mockito 默认 inline mock maker 初始化失败</strong>：当前运行环境不允许 JVM</li>
+</ol>
+<p>自附加，增加 <code>mock-maker-subclass</code> 测试配置后，两个测试正常通过；</p>
+<p>测试逻辑未改变。</p>
+<ol>
+<li><strong>`spring-boot:repackage` 卡在下载依赖</strong>：补齐缺失的</li>
+</ol>
+<p><code>jna-platform-5.13.0</code> 后，离线重新打包成功，生成可执行 jar。</p>
+
+<h2>十、实验总结</h2>
+
+<p>本实验完成了从数据库设计、Maven 项目搭建、分层代码编写、参数校验、</p>
+<p>单元测试到可执行 jar 打包的完整流程。通过 <code>@RestController</code> 暴露 REST 接口，</p>
+<p>MyBatis 注解完成对象与 SQL 的映射，Spring 的依赖注入把 Controller、Service、</p>
+<p>Mapper 串联起来。后续实验可以在此基础上增加分页、统一异常响应、认证和前端页面。</p>
+</body>
+</html>
