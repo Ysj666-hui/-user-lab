@@ -1,8 +1,9 @@
-# user-lab — 实验一 / 实验二
+# user-lab — 实验一 / 实验二 / 实验三
 
 基于 Spring Boot 3.5.0 + MyBatis 3.0.4 + MySQL 8 的用户信息 CRUD 后端，以及
 Vue 3 + Vite + Axios 前端。实验一完成 RESTful 后端，实验二完成前后端分离、
-CORS 跨域、Axios 联调和 OpenAPI 文档。
+CORS 跨域、Axios 联调和 OpenAPI 文档；实验三在同一个仓库中完成 Git 分支、
+Pull Request、GitHub Actions 持续集成和冲突练习。
 
 ## 1. 项目结构
 
@@ -214,3 +215,21 @@ java -jar target\backend-0.0.1-SNAPSHOT.jar
 | 前端 400 | 检查请求字段和邮箱格式 |
 | 前端 404 | 确认 ID 是否存在，删除后不能再查 |
 | Vite 端口被占用 | 停止占用 5173/4173 的程序，保持 `--strictPort` |
+
+## 14. Git 协作与持续集成
+
+`user-lab` 根目录是唯一的 Git 仓库，`backend`、`frontend`、数据库脚本和验证脚本一起提交。
+
+- `main` 是协作基线，功能改动在 `feature/*` 分支完成；
+- 通过 Pull Request 审查与合并，PR 模板见 `.github/pull_request_template.md`；
+- `.github/workflows/ci.yml` 在 push 到 `main` / `feature/**` 及指向 `main` 的 PR 时运行 backend、frontend 两个 job；
+- 后端 job 执行 `mvn --batch-mode test`，前端 job 执行 `npm ci` 与 `npm run build`；
+- 工作流只授予 `contents: read`，并用 concurrency 取消同一 ref 的旧运行。
+
+CI 只运行 Mockito 单元测试和前端生产构建，不启动 MySQL，也不进行浏览器联调；数据库 CRUD、CORS 和页面交互仍需要按上面的验证脚本手工检查。Git 只有便携版 MinGit 时，可在 PowerShell 中临时加入 PATH：
+
+```powershell
+$env:Path = "$PWD\backend\.tools\MinGit\cmd;$env:Path"
+git status
+git log --oneline --graph --all --decorate
+```
